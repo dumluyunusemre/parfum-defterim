@@ -27,6 +27,8 @@ header input{border:0;background:#fff;color:#25090f}
 .chip{min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg)}
 .chip[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
 header .chips{margin-top:14px}
+#sek{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#0003;margin-bottom:22px}#sek button{min-height:46px;border:0;border-radius:9px;background:none;color:#fff;font-weight:600}#sek button[aria-pressed=true]{background:#fff;color:#6a1024}
+#list .grup{grid-column:1/-1;padding:26px 0 8px;font:600 26px/1.1 "Bodoni Moda",Didot,Georgia,serif;border-bottom:2px solid var(--hot)}.grup small{font:400 14px Figtree,sans-serif}
 header .chip{background:transparent;border-color:#b7667a;color:#fff}
 header .chip[aria-pressed=true]{background:#fff;border-color:#fff;color:#6a1024}
 .btn{min-height:46px;padding:10px 20px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
@@ -70,7 +72,7 @@ a{color:var(--hot);overflow-wrap:anywhere}
 @media(max-width:480px){.note{grid-template-columns:1fr;gap:6px}.note strong{padding:0}}
 </style></head><body>
 <div id="home">
-<header class="band"><h1>Parfüm defterim</h1><p id="count">Defter açılıyor</p>
+<header class="band"><div id="sek"><button data-s="">Tüm parfümler</button><button data-s="emre">Emre Fragrance</button></div><h1 id="bas">Parfüm defterim</h1><p id="count">Defter açılıyor</p>
 <input id="q" type="search" placeholder="Parfüm, marka veya nota ara" aria-label="Parfüm, marka veya nota ara">
 <div class="chips" id="types"></div></header>
 <div class="band" id="ekle-uyari" hidden><p><b>Önce ana ekrana ekle.</b> Safari'de Paylaş düğmesine bas, Ana Ekrana Ekle'yi seç ve defteri hep o simgeden aç. Burada yazdıkların simgedeki deftere geçmez.</p></div>
@@ -84,16 +86,16 @@ a{color:var(--hot);overflow-wrap:anywhere}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const TYPES={nis:'Niş',designer:'Designer',arap:'Arap klon'},SEX={'':'Belirtilmedi',E:'Erkek',K:'Kadın',U:'Unisex'};
+const TYPES={nis:'Niş',designer:'Designer',arap:'Arap klon',muadil:'Muadil'},EMRE={sise:'Şişeli parfümlerim',dekant:'Dekant parfümlerim',muadil:'Muadillerim'},SEX={'':'Belirtilmedi',E:'Erkek',K:'Kadın',U:'Unisex'};
 const RATES=[['puan','Genel puan'],['kalici','Kalıcılık'],['yayilim','Yayılım'],['fp','Fiyat/performans']];
 const STATE={denedim:'Denedim',sahip:'Bende var',istiyorum:'İstiyorum'},SEASON=['İlkbahar','Yaz','Sonbahar','Kış'],TIME=['Gündüz','Gece','İş','Özel gün'];
 const norm=s=>String(s??'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const arr=x=>Array.isArray(x)?x:[],full=p=>`${p.marka||''} ${p.ad||''}`.trim();
 const HUES=[['#d08a00',/ananas|limon|bergamot|narenciye|kavun|yuzu|mimoza/],['#d2560f',/portakal|mandalina|greyfurt|seftali|kayisi|safran|zencefil/],['#bd1d3f',/gul|visne|kiraz|ahududu|cilek|lici|kirmizi|frenk|ravent|meyve/],['#74509e',/lavanta|menekse|susen|iris|erik|incir|orkide/],['#23779b',/deniz|sucul|tuz|metalik|ambroksan|gri amber/],['#4c7a32',/nane|yaprag|adacay|biberiye|yosun|vetiver|elma|armut|yesil|feslegen|ardic|cam |koknar|fistik|galbanum/],['#a8527a',/yasemin|cicek|cicegi|sumbul|sakayik|muge|frezya|gardenya|ylang|neroli/],['#8b3f1d',/tarcin|kakule|karanfil|biber|baharat|kimyon|kisnis/],['#5b3323',/kahve|kakao|tutun|deri|suet|\bud\b|hus|abanoz|tutsu|rom\b|viski/],['#a86716',/vanilya|tonka|amber|benzoin|karamel|pralin|bal\b|konyak|labdanum|toffee|balsam|badem|hurma/],['#80573a',/sedir|sandal|odun|pacul|guaiac|agac|mese|mur\b|kestane/],['#7d6f78',/misk|kasmir|sut/]];
 const hue=l=>{for(const n of arr(l)){const h=HUES.find(h=>h[1].test(norm(n)+' '));if(h)return h[0]}return '#8a6a70'};
-let ekleAra='',P=new Map,col=null,assets=null,sample=null,ready=false,trouble='',tip='',max=200,scroll=0,route='',ctl=null,links=[],pic='';
+let ekleAra='',sekme='',P=new Map,col=null,assets=null,sample=null,ready=false,trouble='',tip='',max=200,scroll=0,route='',ctl=null,links=[],pic='';
 const pend={},chain={},S={};
-const shot=(id,p)=>p.foto&&FOTO[p.foto]||S[id]||'';
+const shot=(id,p)=>p.foto&&FOTO[p.foto]||S[p.sise||id]||'';
 const LS={get(){try{return JSON.parse(localStorage.getItem('defter')||'{}')}catch{return{}}},set(v){try{localStorage.setItem('defter',JSON.stringify(v))}catch{}}};
 const mem=LS.get();tip=TYPES[mem.tip]?mem.tip:'';if(mem.who)$('who').value=mem.who;if(mem.sort)$('sort').value=mem.sort;
 if($('who').selectedIndex<0)$('who').value='';if($('sort').selectedIndex<0)$('sort').value='marka';
@@ -110,15 +112,19 @@ const quiet=(id,o)=>patch(id,o).catch(()=>{});
 
 const strip=(p,id)=>shot(id,p)?`<img class="shot" src="${esc(shot(id,p))}" alt="">`:`<span class="strip">${[p.ust,p.kalp,p.dip].map(l=>arr(l).length?`<i style="background:${hue(l)}"></i>`:'').join('')}</span>`;
 function list(){
+ const E=sekme==='emre';$('bas').textContent=E?'Emre Fragrance':'Parfüm defterim';$('sek').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sekme));
+ for(const x of[$('types'),$('yedek'),document.querySelector('.tools')])x.hidden=E;
  $('types').innerHTML=[['','Hepsi'],...Object.entries(TYPES)].map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k===tip}">${v}</button>`).join('');
- const all=[...P],rated=all.filter(([,p])=>p.puan).length;
+ const all=[...P].filter(([,p])=>!E||EMRE[p.emre]),rated=all.filter(([,p])=>p.puan).length;
  $('count').textContent=ready?`${all.length} parfüm, ${rated} tanesine puan verdin`:(trouble?'Defter açılamadı':'Defter açılıyor');
  if(!ready){$('list').innerHTML=`<li class="msg">${esc(trouble||'Parfümler yükleniyor')}</li>`;return}
- const w=norm($('q').value).split(/\s+/).filter(Boolean),who=$('who').value,s=$('sort').value;
- const r=all.filter(([,p])=>(!tip||p.tur===tip)&&(!who||(who==='begen'?p.begen:who==='puan'?p.puan:p.durum===who))&&(!w.length||(h=>w.every(x=>h.includes(x)))(norm([p.marka,p.ad,p.benzer,p.kons,...arr(p.ust),...arr(p.kalp),...arr(p.dip)].join(' ')))));
+ const w=norm($('q').value).split(/\s+/).filter(Boolean),who=E?'':$('who').value,s=$('sort').value;
+ const r=all.filter(([,p])=>(E||!tip||p.tur===tip)&&(!who||(who==='begen'?p.begen:who==='puan'?p.puan:p.durum===who))&&(!w.length||(h=>w.every(x=>h.includes(x)))(norm([p.marka,p.ad,p.benzer,p.kons,...arr(p.ust),...arr(p.kalp),...arr(p.dip)].join(' ')))));
  const name=(a,b)=>full(a[1]).localeCompare(full(b[1]),'tr');
  r.sort((a,b)=>(s==='marka'?0:s==='yeni'?(b[1].eklenme||0)-(a[1].eklenme||0):(b[1][s]||0)-(a[1][s]||0))||name(a,b));
- $('list').innerHTML=r.slice(0,max).map(([id,p])=>`<li><button data-id="${esc(id)}">${strip(p,id)}<span><small>${esc(p.marka)}</small><b>${esc(p.ad)}</b><span class="n">${esc([...arr(p.ust),...arr(p.kalp),...arr(p.dip)].slice(0,5).join(', ')||'Nota girilmedi')}</span><small>${esc([p.kons,TYPES[p.tur],p.begen?'Beğendim':STATE[p.durum]].filter(Boolean).join(' · '))}</small></span><span class="pt">${p.puan?esc(p.puan)+'<small>/10</small>':''}</span></button></li>`).join('')+(r.length>max?'<li><button id="more" style="display:block;text-align:center">Daha fazla göster</button></li>':'')||`<li class="msg">${all.length?`Defterinde yok.<br><button class="btn main" id="arat" style="display:inline-block;width:auto;margin-top:14px;padding:10px 20px">“${esc($('q').value)}” ara ve ekle</button>`:'Defterin boş. İlk parfümünü ekle.'}</li>`;
+ const satir=([id,p])=>`<li><button data-id="${esc(id)}">${strip(p,id)}<span><small>${esc(p.marka)}</small><b>${esc(p.ad)}</b><span class="n">${esc([...arr(p.ust),...arr(p.kalp),...arr(p.dip)].slice(0,5).join(', ')||'Nota girilmedi')}</span><small>${esc([p.kons,p.tur==='muadil'&&p.benzer?p.benzer+' muadili':TYPES[p.tur],p.begen?'Beğendim':E?'':STATE[p.durum]].filter(Boolean).join(' · '))}</small></span><span class="pt">${p.puan?esc(p.puan)+'<small>/10</small>':''}</span></button></li>`;
+ if(E&&r.length){$('list').innerHTML=Object.entries(EMRE).map(([k,t])=>{const g=r.filter(([,p])=>p.emre===k).sort((a,b)=>(a[1].sira||999)-(b[1].sira||999)||name(a,b));return g.length?`<li class="grup">${t} <small>${g.length} parfüm</small></li>`+g.map(satir).join(''):''}).join('');return}
+ $('list').innerHTML=r.slice(0,max).map(satir).join('')+(r.length>max?'<li><button id="more" style="display:block;text-align:center">Daha fazla göster</button></li>':'')||`<li class="msg">${all.length?`Defterinde yok.<br><button class="btn main" id="arat" style="display:inline-block;width:auto;margin-top:14px;padding:10px 20px">“${esc($('q').value)}” ara ve ekle</button>`:'Defterin boş. İlk parfümünü ekle.'}</li>`;
 }
 const press=(k,opts,v)=>`<div class="chips">${opts.map(([x,t])=>`<button class="chip" data-k="${k}" data-v="${esc(x)}" aria-pressed="${Array.isArray(v)?v.includes(x):v===x}">${esc(t)}</button>`).join('')}</div>`;
 const rates=p=>RATES.map(([k,t])=>`<div class="rate"><div><span>${t}</span><span>${p[k]?esc(p[k])+'/10':'Puan yok'}</span></div><div class="dots" role="group" aria-label="${t}">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-r="${k}" data-v="${i}" class="${i<=(p[k]||0)?'on':''}" aria-label="${t} ${i}" aria-pressed="${i===p[k]}">${i}</button>`).join('')}</div></div>`).join('');
@@ -130,13 +136,13 @@ function one(id){
  $('one').innerHTML=`<div class="band"><div class="top"><button class="btn" data-a="back">Listeye dön</button><button class="btn" data-a="edit">Düzenle</button></div>
  <div class="head"><div><div class="soft">${esc(p.marka)}</div><h2>${esc(p.ad)}</h2><div class="soft" style="margin-top:8px">${esc([p.kons,p.cins&&SEX[p.cins],TYPES[p.tur]].filter(Boolean).join(' · '))}</div></div>${shot(id,p)?`<img src="${esc(shot(id,p))}" alt="${esc(p.ad)} fotoğrafı">`:''}</div></div>
  ${[['Üst notalar',p.ust],[arr(p.ust).length||arr(p.dip).length?'Kalp notalar':'Notalar',p.kalp],['Dip notalar',p.dip]].filter(x=>arr(x[1]).length).map(([t,l])=>`<div class="band" style="background:${hue(l)}"><div class="note"><strong>${t}</strong><div class="chips">${l.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>`).join('')}
- <div class="band">${p.hazir?'<p class="soft">Hazır liste bilgisi, doğrulanmadı.</p>':''}${web.length?`<p class="soft">Nota kaynağı: ${web.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.split('/')[2])}</a>`).join(', ')}</p>`:''}
+ <div class="band">${p.tur==='muadil'&&S[p.sise||id]&&!p.foto?'<p class="soft">Bu bir muadil. Notalar ve şişe resmi orijinaline ait.</p>':''}${p.hazir?'<p class="soft">Hazır liste bilgisi, doğrulanmadı.</p>':''}${web.length?`<p class="soft">Nota kaynağı: ${web.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.split('/')[2])}</a>`).join(', ')}</p>`:''}
  <div class="cols"><section><h3>Performans</h3><div id="rates">${rates(p)}</div><div class="two"><label><span>Kaç saat kaldı?</span><input id="saat" type="number" inputmode="decimal" min="0" max="72" step="0.5" value="${esc(p.saat)}"></label><label><span>Fiyat</span><input id="fiyat" value="${esc(p.fiyat)}" placeholder="50 ml, 3.000 TL"></label></div></section>
  <section><div class="grp" id="picks">${picks(p)}</div><div class="grp"><label><span style="display:block;font-weight:600;margin-bottom:5px">Yorumum</span><textarea id="yorum" placeholder="Açılışı, kuruması, kime önerirsin?">${esc(p.yorum)}</textarea></label></div></section>
  ${p.benzer||kin.length?`<section>${p.benzer?`<h3>Benzediği parfüm</h3>${src?link(src):`<p>${esc(p.benzer)}</p>`}`:''}${kin.length?`<h3 style="margin-top:18px">Buna benzeyenler</h3>${kin.map(link).join('')}`:''}</section>`:''}
  <section><div class="chips">${assets?`<button class="btn" data-a="pic">${p.foto?'Fotoğrafı değiştir':'Fotoğraf ekle'}</button>`:''}<button class="btn" data-a="del">Parfümü sil</button></div><input type="file" id="file" accept="image/*" hidden></section></div></div>`;
 }
-const picks=p=>`<div class="grp"><span>Durum</span>${press('durum',Object.entries(STATE),p.durum)}</div><div class="grp"><span>Beğendin mi?</span>${press('begen',[['evet','Beğendim']],p.begen?'evet':'')}</div><div class="grp"><span>Mevsim</span>${press('mevsim',SEASON.map(x=>[x,x]),arr(p.mevsim))}</div><span>Ne zaman?</span>${press('zaman',TIME.map(x=>[x,x]),arr(p.zaman))}`;
+const picks=p=>`<div class="grp"><span>Durum</span>${press('durum',Object.entries(STATE),p.durum)}</div><div class="grp"><span>Emre Fragrance sekmesi</span>${press('emre',[['sise','Şişeli'],['dekant','Dekant'],['muadil','Muadil']],p.emre)}</div><div class="grp"><span>Beğendin mi?</span>${press('begen',[['evet','Beğendim']],p.begen?'evet':'')}</div><div class="grp"><span>Mevsim</span>${press('mevsim',SEASON.map(x=>[x,x]),arr(p.mevsim))}</div><span>Ne zaman?</span>${press('zaman',TIME.map(x=>[x,x]),arr(p.zaman))}`;
 const pid=()=>route.startsWith('p-')?route.slice(2):null;
 let yt;const flush=()=>{clearTimeout(yt);const id=pid(),y=$('yorum');if(id&&y&&P.has(id)&&(P.get(id).yorum||'')!==y.value)quiet(id,{yorum:y.value})};
 $('one').addEventListener('input',e=>{if(e.target.id==='yorum'){clearTimeout(yt);yt=setTimeout(flush,900)}});
@@ -146,12 +152,12 @@ $('one').addEventListener('change',async e=>{const id=pid(),t=e.target;if(!id)re
  if(t.id==='file'&&t.files[0]){toast('Fotoğraf yükleniyor');try{const b=await createImageBitmap(t.files[0]),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),old=P.get(id)?.foto,a=await assets.upload(blob);await patch(id,{foto:a.id});if(old)assets.delete(old).catch(()=>{});if(pid()===id){flush();one(id)}toast('Fotoğraf eklendi')}catch{toast('Fotoğraf eklenemedi. Başka bir fotoğraf dene.')}}});
 $('one').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=pid(),p=P.get(id),d=b.dataset;
- if(d.a==='back')return go('');if(!p)return;
+ if(d.a==='back')return go(sekme);if(!p)return;
  if(d.r){const v=+d.v;quiet(id,{[d.r]:p[d.r]===v?null:v});$('rates').innerHTML=rates(P.get(id));$('rates').querySelector(`[data-r=${d.r}][data-v="${v}"]`).focus()}
- else if(d.k){let v=d.v;if(d.k==='begen')v=!p.begen;else if(d.k==='durum')v=p.durum===v?null:v;else{const l=arr(p[d.k]);v=l.includes(v)?l.filter(x=>x!==v):[...l,v]}quiet(id,{[d.k]:v});$('picks').innerHTML=picks(P.get(id));[...$('picks').querySelectorAll('button')].find(x=>x.dataset.k===d.k&&x.dataset.v===d.v)?.focus()}
- else if(d.n){$('q').value=d.n;tip='';$('who').value='';scroll=0;keep();go('')}
+ else if(d.k){let v=d.v;if(d.k==='begen')v=!p.begen;else if(d.k==='durum'||d.k==='emre')v=p[d.k]===v?null:v;else{const l=arr(p[d.k]);v=l.includes(v)?l.filter(x=>x!==v):[...l,v]}quiet(id,{[d.k]:v});$('picks').innerHTML=picks(P.get(id));[...$('picks').querySelectorAll('button')].find(x=>x.dataset.k===d.k&&x.dataset.v===d.v)?.focus()}
+ else if(d.n){$('q').value=d.n;tip='';$('who').value='';scroll=0;keep();sekme='';go('')}
  else if(d.go)go('p-'+d.go);else if(d.a==='edit')go('d-'+id);else if(d.a==='pic')$('file').click();
- else if(d.a==='del'){flush();const copy={...P.get(id)};run(id,()=>col.doc(id).delete()).then(()=>{P.delete(id);if(route==='')list();toast(full(copy)+' silindi.','Geri al',()=>run(id,()=>col.doc(id).set(copy)).then(()=>{P.set(id,copy);if(route==='')list()}).catch(e=>toast(why(e))))}).catch(()=>toast('Silinemedi. Tekrar dene.'));P.delete(id);route='';go('')}
+ else if(d.a==='del'){flush();const copy={...P.get(id)};run(id,()=>col.doc(id).delete()).then(()=>{P.delete(id);if(route==='')list();toast(full(copy)+' silindi.','Geri al',()=>run(id,()=>col.doc(id).set(copy)).then(()=>{P.set(id,copy);if(route==='')list()}).catch(e=>toast(why(e))))}).catch(()=>toast('Silinemedi. Tekrar dene.'));P.delete(id);route='';go(sekme)}
 });
 
 const F=['marka','ad','tur','kons','cins','ust','kalp','dip','benzer'],lines=s=>s.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
@@ -193,7 +199,7 @@ const vals=()=>Object.fromEntries(F.map(k=>[k,$('f-'+k)?.value??'']));
 $('form').addEventListener('click',async e=>{
  const kb=e.target.closest('[data-kat]');if(kb)return sec(+kb.dataset.kat);
  const bn=e.target.closest('[data-ben]');if(bn)return go('p-'+bn.dataset.ben);
- if(e.target.id==='cancel')return go(route.startsWith('d-')?'p-'+route.slice(2):'');
+ if(e.target.id==='cancel')return go(route.startsWith('d-')?'p-'+route.slice(2):sekme);
  if(e.target.id!=='fetch')return;
  if(ctl){ctl.abort();return}
  const m=$('f-marka').value.trim(),a=$('f-ad').value.trim(),say=t=>{const x=$('aimsg');if(x)x.textContent=t};
@@ -218,13 +224,14 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(!col||!ready
 
 function show(){
  flush();if(route===''&&!$('home').hidden)scroll=scrollY;if(ctl){ctl.abort();ctl=null}
- route=decodeURIComponent(location.hash.slice(1));if(!/^(ekle$|[pd]-)/.test(route))route='';
+ route=decodeURIComponent(location.hash.slice(1));if(route===''||route==='emre'){if(route!==sekme){sekme=route;scroll=0}route=''}if(!/^(ekle$|[pd]-)/.test(route))route='';
  $('home').hidden=route!=='';$('one').hidden=!route.startsWith('p-');$('form').hidden=!(route==='ekle'||route.startsWith('d-'));
  $('one').innerHTML='';$('form').innerHTML='';
  if(!route){list();scrollTo(0,scroll)}else{if(route.startsWith('p-'))one(route.slice(2));else form(route==='ekle'?null:route.slice(2));scrollTo(0,0);if(route==='ekle'&&$('ara')){$('ara').value=ekleAra;oner();$('ara').focus({preventScroll:true})}}
 }
 const keep=()=>LS.set({tip,who:$('who').value,sort:$('sort').value});
 const redo=()=>{max=200;keep();list()};
+$('sek').onclick=e=>{const b=e.target.closest('button');if(b){$('q').value='';go(b.dataset.s)}};
 $('q').oninput=redo;$('who').onchange=redo;$('sort').onchange=redo;
 $('types').onclick=e=>{const b=e.target.closest('button');if(b){tip=b.dataset.t;redo();$('types').querySelector(`[data-t="${tip}"]`).focus()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='arat')ekleAra=$('q').value,go('ekle');else if(b.id==='more'){max+=200;list()}else go('p-'+b.dataset.id)};
@@ -238,6 +245,7 @@ function fresh(){
 }
 async function start(d){
  show();
+ 
  const back=()=>{if(d?.f&&d.r===route&&$('ff')&&d.f){const f=d.f;d=null;form(route==='ekle'?null:route.slice(2),f)}};back();
  window.claude?.hot?.snapshot?.(()=>({r:route,f:$('ff')?vals():null}));
  fetch('siseler.json').then(r=>r.json()).then(o=>{for(const k in o)S[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(o[k]),c=>c.charCodeAt(0))],{type:'image/webp'}));if(ready)fresh()}).catch(()=>{});

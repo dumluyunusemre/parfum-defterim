@@ -18,6 +18,7 @@ $('ydosya').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  const l=Object.entries(d.parfum).filter(([,p])=>p&&typeof p==='object'&&typeof p.ad==='string');
  de(`Yedekte ${l.length} parfüm var. Aynı parfümlerin şimdiki kayıtları yedektekiyle değişir.`,'Yükle',async()=>{try{
   const r=Object.entries(d.foto||{}).filter(([,x])=>/^image\/(jpeg|png|webp)$/.test(x?.tur)).map(([k,x])=>[k,{tur:x.tur,veri:Uint8Array.from(atob(x.veri),c=>c.charCodeAt(0)).buffer}]);
-  await Kayit.yaz(['parfum','foto'],s=>{for(const[k,p]of l)s('parfum').put(p,k);for(const[k,x]of r)s('foto').put(x,k)});
+  const eski=new Map(await Kayit.hepsi('parfum')),ek=k=>{const e=eski.get(k);return e?.emre?{emre:e.emre,sira:e.sira}:{}};
+  await Kayit.yaz(['parfum','foto'],s=>{for(const[k,p]of l)s('parfum').put({...ek(k),...p},k);for(const[k,x]of r)s('foto').put(x,k)});
   for(const[k,x]of r)Kayit.goster(k,x);await Kayit.haber();de('Yedek yüklendi')}catch{de('Yedek yüklenemedi. Defterin değişmedi.')}})};
 }

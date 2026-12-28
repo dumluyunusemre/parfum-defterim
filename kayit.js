@@ -12,12 +12,24 @@ const Kayit=(()=>{
  const goster=(id,f)=>{if(FOTO[id])URL.revokeObjectURL(FOTO[id]);FOTO[id]=URL.createObjectURL(new Blob([f.veri],{type:f.tur}))};
  let dinle=null;
  const haber=async()=>{const l=await hepsi('parfum');dinle?.({metadata:{fromCache:false},docs:l.map(([id,d])=>({id,data:()=>d}))})};
+ // Emre Fragrance listesi bir kez işlenir; kayıtlı parfümün puanına, yorumuna ve notalarına dokunmaz.
+ const emre=async()=>{
+  if(await bek((await ac).transaction('bilgi').objectStore('bilgi').get('emre-1')))return;
+  const r=await fetch('emre.json');if(!r.ok)return;const l=await r.json(),var_=await hepsi('parfum');
+  const sade=p=>`${p.marka} ${p.ad}`.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[^a-z0-9]/g,'');
+  await yaz(['parfum','bilgi'],s=>{l.forEach(([id,p],i)=>{
+    const v=var_.find(([k])=>k===id)||var_.find(([,x])=>sade(x)===sade(p)&&(!x.kons||!p.kons||x.kons===p.kons));
+    if(v)s('parfum').put({...v[1],emre:v[1].emre||p.emre,sira:p.sira,durum:v[1].durum||p.durum,...(v[0]===id?{}:{sise:id})},v[0]);
+    else s('parfum').put({...p,eklenme:Date.now()+i},id)});
+   s('bilgi').put(Date.now(),'emre-1')});
+ };
  const hazirla=(async()=>{
   const d=await ac;
   if(!await bek(d.transaction('bilgi').objectStore('bilgi').get('kuruldu'))){
    const r=await fetch('parfumler.json');if(!r.ok)throw new Error('liste');const l=await r.json();
    await yaz(['parfum','bilgi'],s=>{for(const k in l)s('parfum').put(l[k],k);s('bilgi').put(Date.now(),'kuruldu')});
   }
+  await emre().catch(()=>{});
   for(const[k,f]of await hepsi('foto'))goster(k,f);
   navigator.storage?.persist?.().catch(()=>{});
  })();

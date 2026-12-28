@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Parfüm defterim</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="ikon-180.png"><link rel="icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-title" content="Parfümler"><meta name="theme-color" content="#6a1024">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#25090f;--soft:#745a5f;--line:#ead9dc;--band:#6a1024;--tint:#f9eef0;--hot:#b3133a;--on:#fff;--paper:#fffdf8}@media(prefers-color-scheme:dark){:root{--bg:#1b0d11;--ink:#f8e9ea;--soft:#c3a5aa;--line:#43252c;--band:#4a0b19;--tint:#2a151b;--hot:#ff7d98;--on:#25090f;--paper:#fffdf8}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:600;line-height:1.05;margin:0;overflow-wrap:break-word}
+h3{font-size:18px;margin:0 0 10px}
+.band{padding-inline:max(5vw,16px)}.band>*{max-width:1080px;margin-inline:auto}
+header{background:var(--band);color:#fff;padding-block:26px 20px}
+header h1{font-size:clamp(34px,7vw,50px)}
+header p{margin:6px auto 18px;color:#f3cfd6}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a202;outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+header input{border:0;background:#fff;color:#25090f}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
+header .chips{margin-top:14px}
+header .chip{background:transparent;border-color:#b7667a;color:#fff}
+header .chip[aria-pressed=true]{background:#fff;border-color:#fff;color:#6a1024}
+.btn{min-height:46px;padding:10px 20px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.main{background:var(--hot);border-color:var(--hot);color:var(--on)}
+.tools{display:flex;gap:10px;padding-block:16px 6px}.tools label{flex:1;font-size:14px;color:var(--soft)}
+#list{padding:0 0 110px;list-style:none;margin-block:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:40px}
+#list button{width:100%;display:grid;grid-template-columns:66px 1fr auto;gap:16px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0}
+#list b{display:block;font-size:18px;line-height:1.25}
+#list small,.soft{color:var(--soft);font-size:14px}
+#list .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font-size:14px}
+.pt{font:600 30px/1 "Bodoni Moda",Georgia,serif;color:var(--hot);text-align:center}.pt small{display:block;font:400 13px/1.3 Figtree,sans-serif}
+.strip{width:22px;height:84px;margin:auto;background:var(--paper);box-shadow:0 1px 4px #0005;display:flex;flex-direction:column;justify-content:flex-end;border-radius:2px 2px 9px 9px;overflow:hidden;transform:rotate(4deg)}
+.strip i{height:19px}.shot{width:66px;height:88px;object-fit:contain;background:#fff;border-radius:6px;padding:3px}
+.add{position:fixed;right:max(16px,5vw);bottom:20px;border-radius:26px;min-height:52px;padding-inline:24px;box-shadow:0 4px 16px #0006}
+.top{display:flex;justify-content:space-between;gap:10px;padding-block:14px}
+#one h2,#form h2{font-size:clamp(32px,7vw,48px)}
+.head{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;padding-block:10px 22px}
+.head img{width:clamp(130px,36vw,240px);max-height:320px;object-fit:contain;border-radius:8px;background:#fff;padding:6px}
+.note{display:grid;grid-template-columns:110px 1fr;gap:14px;padding-block:14px;color:#fff}
+.note strong{padding-top:9px}
+.note button{border:0;border-radius:22px;min-height:44px;padding:8px 14px;background:#fff;color:#25090f}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:34px 48px;padding-block:30px 60px}
+.rate{margin-bottom:18px}.rate div:first-child{display:flex;justify-content:space-between;font-weight:600}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:4px}
+.dots button{height:44px;border:0;background:var(--tint);padding:0;font-size:14px;color:var(--soft)}
+.dots button.on{background:var(--hot);color:var(--on);font-weight:700}
+.dots button:first-child{border-radius:8px 0 0 8px}.dots button:last-child{border-radius:0 8px 8px 0}
+.grp{margin-bottom:22px}.grp>span,form label>span,.two label>span{display:block;font-weight:600;margin-bottom:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sim{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;color:var(--hot);font-weight:600}
+form{display:grid;gap:18px;padding-block:18px 60px;max-width:720px!important}
+.ai{background:var(--tint);padding:16px;border-radius:10px}.ai p{margin:8px 0 0;font-size:14px}
+a{color:var(--hot);overflow-wrap:anywhere}
+#ekle-uyari{background:var(--tint);padding-block:14px}#ekle-uyari p{margin:0 auto}#yedek{padding:8px 0 12px}#yedek p{margin:8px 0 0}
+.msg{padding:44px 0;text-align:center}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:5}
+#toast button{border:0;background:none;font-weight:700;text-decoration:underline;min-height:44px}
+@media(max-width:480px){.note{grid-template-columns:1fr;gap:6px}.note strong{padding:0}}
+</style></head><body>
+<div id="home">
+<header class="band"><h1>Parfüm defterim</h1><p id="count">Defter açılıyor</p>
+<input id="q" type="search" placeholder="Parfüm, marka veya nota ara" aria-label="Parfüm, marka veya nota ara">
+<div class="chips" id="types"></div></header>
+<div class="band" id="ekle-uyari" hidden><p><b>Önce ana ekrana ekle.</b> Safari'de Paylaş düğmesine bas, Ana Ekrana Ekle'yi seç ve defteri hep o simgeden aç. Burada yazdıkların simgedeki deftere geçmez.</p></div>
+<main class="band"><div class="tools"><label>Göster<select id="who"><option value="">Tüm parfümler<option value="denedim">Denediklerim<option value="sahip">Bende olanlar<option value="istiyorum">İstek listem<option value="begen">Beğendiklerim<option value="puan">Puan verdiklerim</select></label><label>Sırala<select id="sort"><option value="marka">Markaya göre<option value="puan">En yüksek puan<option value="kalici">En kalıcı<option value="yeni">Son eklenen</select></label></div>
+<div id="yedek"><div class="chips"><button class="btn" id="yal">Yedek al</button><button class="btn" id="yyukle">Yedekten yükle</button></div><p class="soft" id="yson"></p><input type="file" id="ydosya" accept=".json,application/json" hidden></div>
+<ul id="list"></ul></main>
+<button class="btn main add" id="add">Parfüm ekle</button></div>
+<div id="one" hidden></div><div id="form" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="kayit.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const TYPES={nis:'Niş',designer:'Designer',arap:'Arap klon'},SEX={E:'Erkek',K:'Kadın',U:'Unisex'};
+const RATES=[['puan','Genel puan'],['kalici','Kalıcılık'],['yayilim','Yayılım'],['fp','Fiyat/performans']];
+const STATE={denedim:'Denedim',sahip:'Bende var',istiyorum:'İstiyorum'},SEASON=['İlkbahar','Yaz','Sonbahar','Kış'],TIME=['Gündüz','Gece','İş','Özel gün'];
+const norm=s=>String(s??'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const arr=x=>Array.isArray(x)?x:[],full=p=>`${p.marka||''} ${p.ad||''}`.trim();
+const HUES=[['#d08a00',/ananas|limon|bergamot|narenciye|kavun|yuzu|mimoza/],['#d2560f',/portakal|mandalina|greyfurt|seftali|kayisi|safran|zencefil/],['#bd1d3f',/gul|visne|kiraz|ahududu|cilek|lici|kirmizi|frenk|ravent|meyve/],['#74509e',/lavanta|menekse|susen|iris|erik|incir|orkide/],['#23779b',/deniz|sucul|tuz|metalik|ambroksan|gri amber/],['#4c7a32',/nane|yaprag|adacay|biberiye|yosun|vetiver|elma|armut|yesil|feslegen|ardic|cam |koknar|fistik|galbanum/],['#a8527a',/yasemin|cicek|cicegi|sumbul|sakayik|muge|frezya|gardenya|ylang|neroli/],['#8b3f1d',/tarcin|kakule|karanfil|biber|baharat|kimyon|kisnis/],['#5b3323',/kahve|kakao|tutun|deri|suet|\bud\b|hus|abanoz|tutsu|rom\b|viski/],['#a86716',/vanilya|tonka|amber|benzoin|karamel|pralin|bal\b|konyak|labdanum|toffee|balsam|badem|hurma/],['#80573a',/sedir|sandal|odun|pacul|guaiac|agac|mese|mur\b|kestane/],['#7d6f78',/misk|kasmir|sut/]];
+const hue=l=>{for(const n of arr(l)){const h=HUES.find(h=>h[1].test(norm(n)+' '));if(h)return h[0]}return '#8a6a70'};
+let P=new Map,col=null,assets=null,sample=null,ready=false,trouble='',tip='',max=200,scroll=0,route='',ctl=null,links=[],pic='';
+const pend={},chain={},S={};
+const shot=(id,p)=>p.foto&&FOTO[p.foto]||S[id]||'';
+const LS={get(){try{return JSON.parse(localStorage.getItem('defter')||'{}')}catch{return{}}},set(v){try{localStorage.setItem('defter',JSON.stringify(v))}catch{}}};
+const mem=LS.get();tip=TYPES[mem.tip]?mem.tip:'';if(mem.who)$('who').value=mem.who;if(mem.sort)$('sort').value=mem.sort;
+if($('who').selectedIndex<0)$('who').value='';if($('sort').selectedIndex<0)$('sort').value='marka';
+
+let tt;const toast=(m,act,fn)=>{const t=$('toast');t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?9000:3500)};
+const go=h=>{if(location.hash.slice(1)===h)show();else location.hash=h};
+const why=e=>e?.code==='quota_exceeded'?'Telefonda yer kalmadı, yeni kayıt sığmıyor.':'Kaydedilemedi. Defteri kapatıp yeniden aç.';
+// Kayıtlar sırayla yazılır; bekleyen değişiklik ekranda korunur.
+const run=(id,job)=>{const r=(chain[id]||Promise.resolve()).then(job);const c=chain[id]=r.catch(()=>{}).then(()=>{if(chain[id]===c){delete chain[id];delete pend[id]}});return r};
+const patch=(id,o)=>{if(!col){toast('Defter henüz açılmadı, kaydedilemedi.');return Promise.reject()}
+ const old=P.get(id);P.set(id,{...old,...o});pend[id]={...pend[id],...o};
+ return run(id,()=>col.doc(id).update(o)).catch(e=>{toast(why(e));throw e})};
+const quiet=(id,o)=>patch(id,o).catch(()=>{});
+
+const strip=(p,id)=>shot(id,p)?`<img class="shot" src="${esc(shot(id,p))}" alt="">`:`<span class="strip">${[p.ust,p.kalp,p.dip].map(l=>arr(l).length?`<i style="background:${hue(l)}"></i>`:'').join('')}</span>`;
+function list(){
+ $('types').innerHTML=[['','Hepsi'],...Object.entries(TYPES)].map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k===tip}">${v}</button>`).join('');
+ const all=[...P],rated=all.filter(([,p])=>p.puan).length;
+ $('count').textContent=ready?`${all.length} parfüm, ${rated} tanesine puan verdin`:(trouble?'Defter açılamadı':'Defter açılıyor');
+ if(!ready){$('list').innerHTML=`<li class="msg">${esc(trouble||'Parfümler yükleniyor')}</li>`;return}
+ const w=norm($('q').value).split(/\s+/).filter(Boolean),who=$('who').value,s=$('sort').value;
+ const r=all.filter(([,p])=>(!tip||p.tur===tip)&&(!who||(who==='begen'?p.begen:who==='puan'?p.puan:p.durum===who))&&(!w.length||(h=>w.every(x=>h.includes(x)))(norm([p.marka,p.ad,p.benzer,p.kons,...arr(p.ust),...arr(p.kalp),...arr(p.dip)].join(' ')))));
+ const name=(a,b)=>full(a[1]).localeCompare(full(b[1]),'tr');
+ r.sort((a,b)=>(s==='marka'?0:s==='yeni'?(b[1].eklenme||0)-(a[1].eklenme||0):(b[1][s]||0)-(a[1][s]||0))||name(a,b));
+ $('list').innerHTML=r.slice(0,max).map(([id,p])=>`<li><button data-id="${esc(id)}">${strip(p,id)}<span><small>${esc(p.marka)}</small><b>${esc(p.ad)}</b><span class="n">${esc([...arr(p.ust),...arr(p.kalp),...arr(p.dip)].slice(0,5).join(', ')||'Nota girilmedi')}</span><small>${esc([p.kons,TYPES[p.tur],p.begen?'Beğendim':STATE[p.durum]].filter(Boolean).join(' · '))}</small></span><span class="pt">${p.puan?esc(p.puan)+'<small>/10</small>':''}</span></button></li>`).join('')+(r.length>max?'<li><button id="more" style="display:block;text-align:center">Daha fazla göster</button></li>':'')||`<li class="msg">${all.length?'Bu aramaya uyan parfüm yok. Aramayı değiştir ya da parfümü kendin ekle.':'Defterin boş. İlk parfümünü ekle.'}</li>`;
+}
+const press=(k,opts,v)=>`<div class="chips">${opts.map(([x,t])=>`<button class="chip" data-k="${k}" data-v="${esc(x)}" aria-pressed="${Array.isArray(v)?v.includes(x):v===x}">${esc(t)}</button>`).join('')}</div>`;
+const rates=p=>RATES.map(([k,t])=>`<div class="rate"><div><span>${t}</span><span>${p[k]?esc(p[k])+'/10':'Puan yok'}</span></div><div class="dots" role="group" aria-label="${t}">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-r="${k}" data-v="${i}" class="${i<=(p[k]||0)?'on':''}" aria-label="${t} ${i}" aria-pressed="${i===p[k]}">${i}</button>`).join('')}</div></div>`).join('');
+function one(id){
+ const p=P.get(id);if(!p){$('one').innerHTML=`<div class="band"><p class="msg">${ready?'Bu parfüm defterde yok.':esc(trouble||'Yükleniyor')}</p><button class="btn" data-a="back">Listeye dön</button></div>`;return}
+ const me=norm(full(p)),src=[...P].find(([,x])=>p.benzer&&norm(full(x))===norm(p.benzer)),kin=[...P].filter(([i,x])=>i!==id&&x.benzer&&norm(x.benzer)===me);
+ const link=([i,x])=>`<button class="sim" data-go="${esc(i)}"><span>${esc(full(x))}</span><span>${x.puan?esc(x.puan)+'/10':''}</span></button>`;
+ const web=arr(p.kaynak).filter(u=>/^https:\/\//.test(u));
+ $('one').innerHTML=`<div class="band"><div class="top"><button class="btn" data-a="back">Listeye dön</button><button class="btn" data-a="edit">Düzenle</button></div>
+ <div class="head"><div><div class="soft">${esc(p.marka)}</div><h2>${esc(p.ad)}</h2><div class="soft" style="margin-top:8px">${esc([p.kons,SEX[p.cins],TYPES[p.tur]].filter(Boolean).join(' · '))}</div></div>${shot(id,p)?`<img src="${esc(shot(id,p))}" alt="${esc(p.ad)} fotoğrafı">`:''}</div></div>
+ ${[['Üst notalar',p.ust],[arr(p.ust).length||arr(p.dip).length?'Kalp notalar':'Notalar',p.kalp],['Dip notalar',p.dip]].filter(x=>arr(x[1]).length).map(([t,l])=>`<div class="band" style="background:${hue(l)}"><div class="note"><strong>${t}</strong><div class="chips">${l.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>`).join('')}
+ <div class="band">${p.hazir?'<p class="soft">Hazır liste bilgisi, doğrulanmadı.</p>':''}${web.length?`<p class="soft">Nota kaynağı: ${web.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.split('/')[2])}</a>`).join(', ')}</p>`:''}
+ <div class="cols"><section><h3>Performans</h3><div id="rates">${rates(p)}</div><div class="two"><label><span>Kaç saat kaldı?</span><input id="saat" type="number" inputmode="decimal" min="0" max="72" step="0.5" value="${esc(p.saat)}"></label><label><span>Fiyat</span><input id="fiyat" value="${esc(p.fiyat)}" placeholder="50 ml, 3.000 TL"></label></div></section>
+ <section><div class="grp" id="picks">${picks(p)}</div><div class="grp"><label><span style="display:block;font-weight:600;margin-bottom:5px">Yorumum</span><textarea id="yorum" placeholder="Açılışı, kuruması, kime önerirsin?">${esc(p.yorum)}</textarea></label></div></section>
+ ${p.benzer||kin.length?`<section>${p.benzer?`<h3>Benzediği parfüm</h3>${src?link(src):`<p>${esc(p.benzer)}</p>`}`:''}${kin.length?`<h3 style="margin-top:18px">Buna benzeyenler</h3>${kin.map(link).join('')}`:''}</section>`:''}
+ <section><div class="chips">${assets?`<button class="btn" data-a="pic">${p.foto?'Fotoğrafı değiştir':'Fotoğraf ekle'}</button>`:''}<button class="btn" data-a="del">Parfümü sil</button></div><input type="file" id="file" accept="image/*" hidden></section></div></div>`;
+}
+const picks=p=>`<div class="grp"><span>Durum</span>${press('durum',Object.entries(STATE),p.durum)}</div><div class="grp"><span>Beğendin mi?</span>${press('begen',[['evet','Beğendim']],p.begen?'evet':'')}</div><div class="grp"><span>Mevsim</span>${press('mevsim',SEASON.map(x=>[x,x]),arr(p.mevsim))}</div><span>Ne zaman?</span>${press('zaman',TIME.map(x=>[x,x]),arr(p.zaman))}`;
+const pid=()=>route.startsWith('p-')?route.slice(2):null;
+let yt;const flush=()=>{clearTimeout(yt);const id=pid(),y=$('yorum');if(id&&y&&P.has(id)&&(P.get(id).yorum||'')!==y.value)quiet(id,{yorum:y.value})};
+$('one').addEventListener('input',e=>{if(e.target.id==='yorum'){clearTimeout(yt);yt=setTimeout(flush,900)}});
+$('one').addEventListener('change',async e=>{const id=pid(),t=e.target;if(!id)return;
+ if(t.id==='saat'){const n=parseFloat(t.value);quiet(id,{saat:n>0?n:null})}
+ if(t.id==='fiyat')quiet(id,{fiyat:t.value.trim()});
+ if(t.id==='file'&&t.files[0]){toast('Fotoğraf yükleniyor');try{const b=await createImageBitmap(t.files[0]),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),old=P.get(id)?.foto,a=await assets.upload(blob);await patch(id,{foto:a.id});if(old)assets.delete(old).catch(()=>{});if(pid()===id){flush();one(id)}toast('Fotoğraf eklendi')}catch{toast('Fotoğraf eklenemedi. Başka bir fotoğraf dene.')}}});
+$('one').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=pid(),p=P.get(id),d=b.dataset;
+ if(d.a==='back')return go('');if(!p)return;
+ if(d.r){const v=+d.v;quiet(id,{[d.r]:p[d.r]===v?null:v});$('rates').innerHTML=rates(P.get(id));$('rates').querySelector(`[data-r=${d.r}][data-v="${v}"]`).focus()}
+ else if(d.k){let v=d.v;if(d.k==='begen')v=!p.begen;else if(d.k==='durum')v=p.durum===v?null:v;else{const l=arr(p[d.k]);v=l.includes(v)?l.filter(x=>x!==v):[...l,v]}quiet(id,{[d.k]:v});$('picks').innerHTML=picks(P.get(id));[...$('picks').querySelectorAll('button')].find(x=>x.dataset.k===d.k&&x.dataset.v===d.v)?.focus()}
+ else if(d.n){$('q').value=d.n;tip='';$('who').value='';scroll=0;keep();go('')}
+ else if(d.go)go('p-'+d.go);else if(d.a==='edit')go('d-'+id);else if(d.a==='pic')$('file').click();
+ else if(d.a==='del'){flush();const copy={...P.get(id)};run(id,()=>col.doc(id).delete()).then(()=>{P.delete(id);if(route==='')list();toast(full(copy)+' silindi.','Geri al',()=>run(id,()=>col.doc(id).set(copy)).then(()=>{P.set(id,copy);if(route==='')list()}).catch(e=>toast(why(e))))}).catch(()=>toast('Silinemedi. Tekrar dene.'));P.delete(id);route='';go('')}
+});
+
+const F=['marka','ad','tur','kons','cins','ust','kalp','dip','benzer'],lines=s=>s.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+function form(id,v){
+ const p=id?P.get(id):{tur:tip||'nis',cins:'U',kons:'EDP'};
+ if(!p){$('form').innerHTML=`<div class="band"><p class="msg">${ready?'Bu parfüm defterde yok.':esc(trouble||'Yükleniyor')}</p></div>`;return}
+ links=arr(p.kaynak);const g=k=>esc(v?v[k]:Array.isArray(p[k])?p[k].join(', '):p[k]),sel=(k,o)=>`<select id="f-${k}">${o.map(([x,t])=>`<option value="${x}"${(v?v[k]:p[k])===x?' selected':''}>${t}`).join('')}</select>`;
+ const txt=(k,t,h,r)=>`<label><span>${t}</span><input id="f-${k}" value="${g(k)}" placeholder="${h}"${r?' required':''} autocomplete="off"></label>`,area=(k,t,h)=>`<label><span>${t}</span><textarea id="f-${k}" style="min-height:76px" placeholder="${h}">${g(k)}</textarea></label>`;
+ const ks=['EDT','EDP','Parfum','Extrait','EDC'];if(p.kons&&!ks.includes(p.kons))ks.push(p.kons);if(v?.kons&&!ks.includes(v.kons))ks.push(v.kons);
+ $('form').innerHTML=`<div class="band"><form id="ff"><h2>${id?'Parfümü düzenle':'Parfüm ekle'}</h2>${txt('marka','Marka','Lattafa',1)}${txt('ad','Parfüm adı','Khamrah',1)}
+ <div class="ai" id="ai"${sample?'':' hidden'}><button type="button" class="btn" id="fetch">Notaları webden getir</button><p id="aimsg">Marka ve adı yaz, Claude notaları arayıp aşağıya doldursun. Kaydetmeden önce sen kontrol et.</p></div>
+ <label><span>Tür</span>${sel('tur',Object.entries(TYPES))}</label><div class="two"><label><span>Konsantrasyon</span>${sel('kons',ks.map(x=>[esc(x),esc(x)]))}</label><label><span>Kime?</span>${sel('cins',Object.entries(SEX))}</label></div>
+ ${area('ust','Üst notalar','Virgülle ayır: bergamot, ananas')}${area('kalp','Kalp notalar','gül, yasemin')}${area('dip','Dip notalar','vanilya, misk')}${txt('benzer','Benzediği parfüm','Creed Aventus')}
+ <div class="chips"><button class="btn main" id="save">Kaydet</button><button type="button" class="btn" id="cancel">Vazgeç</button></div></form></div>`;
+}
+const vals=()=>Object.fromEntries(F.map(k=>[k,$('f-'+k)?.value??'']));
+$('form').addEventListener('click',async e=>{
+ if(e.target.id==='cancel')return go(route.startsWith('d-')?'p-'+route.slice(2):'');
+ if(e.target.id!=='fetch')return;
+ if(ctl){ctl.abort();return}
+ const m=$('f-marka').value.trim(),a=$('f-ad').value.trim(),say=t=>{const x=$('aimsg');if(x)x.textContent=t};
+ if(!m||!a)return say('Önce markayı ve parfüm adını yaz.');
+ const c=ctl=new AbortController,b=$('fetch');b.textContent='Durdur';say('Notalar aranıyor, bir dakika kadar sürebilir.');
+ try{const lim=await sample.limits().catch(()=>null),web=!!lim?.webSearch;
+  const r=await sample.json(`Parfüm: marka ${JSON.stringify(m)}, ad ${JSON.stringify(a)}. ${web?'Webde ara ve':'Bildiğin kadarıyla'} bu parfümün nota piramidini çıkar. Aynı serideki başka versiyonlarla karıştırma. Emin olmadığını boş bırak, uydurma. Notaları Türkçe ve küçük harfle yaz. Yalnızca şu JSON'u döndür: {"bulundu":true,"kons":"EDT|EDP|Parfum|Extrait|EDC","cins":"E|K|U","ust":["bergamot"],"kalp":[],"dip":[],"benzer":"Klonu olduğu ya da çok benzetildiği parfümün marka ve adı, yoksa boş","kaynaklar":["https://..."]}. Parfüm bulunamazsa {"bulundu":false}.`,{signal:c.signal,...(web?{webSearch:true}:{})});
+  if(ctl!==c||!$('ff'))return;const l=x=>arr(x).filter(n=>typeof n==='string').slice(0,15);
+  if(!r?.bulundu||!(l(r.ust).length+l(r.kalp).length+l(r.dip).length))say('Bu parfümün notaları bulunamadı. Yazımı kontrol et ya da kendin doldur.');
+  else{for(const k of['ust','kalp','dip'])$('f-'+k).value=l(r[k]).join(', ');for(const k of['kons','cins'])if([...$('f-'+k).options].some(o=>o.value===r[k]))$('f-'+k).value=r[k];if(typeof r.benzer==='string'&&r.benzer)$('f-benzer').value=r.benzer;
+   links=web?l(r.kaynaklar).filter(u=>/^https:\/\/[^\s]+$/.test(u)).slice(0,4):[];say((web?'Notalar webden dolduruldu. ':'Web araması kapalı, Claude bildiği kadarıyla doldurdu. ')+'Kontrol edip kaydet.')}
+ }catch(x){if(ctl===c)say(x?.code==='cancelled'?'Arama durduruldu.':x?.code==='rate_limited'?'Kullanım sınırına ulaşıldı. Sonra tekrar dene ya da kendin doldur.':x?.code==='not_granted'?'Claude izni verilmedi. Notaları kendin doldurabilirsin.':'Notalar getirilemedi. Tekrar dene ya da kendin doldur.')}
+ finally{if(ctl===c){ctl=null;if($('fetch'))$('fetch').textContent='Notaları webden getir'}}
+});
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!col||!ready)return toast('Defter henüz açılmadı, kaydedilemedi.');
+ const id=route.startsWith('d-')?route.slice(2):null,v=vals(),o={marka:v.marka.trim(),ad:v.ad.trim(),tur:v.tur,kons:v.kons,cins:v.cins,ust:lines(v.ust),kalp:lines(v.kalp),dip:lines(v.dip),benzer:v.benzer.trim(),hazir:false,kaynak:links};
+ if(!o.marka||!o.ad)return toast('Marka ve parfüm adı gerekli.');
+ const twin=[...P].find(([i,p])=>i!==id&&norm(full(p))===norm(full(o))&&(p.kons||'')===o.kons);if(twin)return toast('Bu parfüm zaten defterde.','Aç',()=>go('p-'+twin[0]));
+ const b=$('save');b.disabled=true;b.textContent='Kaydediliyor';
+ try{let n=id;if(id)await patch(id,o);else{const d=col.doc();n=d.id;o.eklenme=Date.now();await run(n,()=>d.set(o));P.set(n,o)}
+  if($('ff')){$('ff').remove();go('p-'+n)}toast('Kaydedildi')}catch(x){toast(why(x));b.disabled=false;b.textContent='Kaydet'}});
+
+function show(){
+ flush();if(route===''&&!$('home').hidden)scroll=scrollY;if(ctl){ctl.abort();ctl=null}
+ route=decodeURIComponent(location.hash.slice(1));if(!/^(ekle$|[pd]-)/.test(route))route='';
+ $('home').hidden=route!=='';$('one').hidden=!route.startsWith('p-');$('form').hidden=!(route==='ekle'||route.startsWith('d-'));
+ $('one').innerHTML='';$('form').innerHTML='';
+ if(!route){list();scrollTo(0,scroll)}else{if(route.startsWith('p-'))one(route.slice(2));else form(route==='ekle'?null:route.slice(2));scrollTo(0,0)}
+}
+const keep=()=>LS.set({tip,who:$('who').value,sort:$('sort').value});
+const redo=()=>{max=200;keep();list()};
+$('q').oninput=redo;$('who').onchange=redo;$('sort').onchange=redo;
+$('types').onclick=e=>{const b=e.target.closest('button');if(b){tip=b.dataset.t;redo();$('types').querySelector(`[data-t="${tip}"]`).focus()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='more'){max+=200;list()}else go('p-'+b.dataset.id)};
+$('add').onclick=()=>go('ekle');
+addEventListener('hashchange',show);addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
+
+function fresh(){
+ if(!route)return list();
+ if(route.startsWith('p-')){const id=pid(),a=document.activeElement;if(!$('yorum')||!P.has(id))one(id);else if(!$('one').contains(a)||a.tagName==='BUTTON'){const y=$('yorum').value===(P.get(id).yorum||'');if(y&&!$('one').contains(a)){const s=scrollY;one(id);scrollTo(0,s)}}}
+ else if(!$('ff'))form(route==='ekle'?null:route.slice(2));
+}
+async function start(d){
+ show();
+ const back=()=>{if(d?.f&&d.r===route&&$('ff')&&d.f){const f=d.f;d=null;form(route==='ekle'?null:route.slice(2),f)}};back();
+ window.claude?.hot?.snapshot?.(()=>({r:route,f:$('ff')?vals():null}));
+ fetch('siseler.json').then(r=>r.json()).then(o=>{for(const k in o)S[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(o[k]),c=>c.charCodeAt(0))],{type:'image/webp'}));if(ready)fresh()}).catch(()=>{});
+ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('assets').then(a=>{assets=a;if(a&&$('yorum'))fresh()});
+ use('sample').then(s=>{sample=s;if(s&&$('ai'))$('ai').hidden=false});
+ const slow=setTimeout(()=>{if(!ready){trouble='Deftere şu an ulaşılamıyor. Denemeye devam ediyorum.';fresh()}},10000);
+ const db=await use('db');
+ if(!db){clearTimeout(slow);trouble='Defter açılamadı. Gizli sekmedeysen normal sekmede ya da ana ekrandaki simgeden aç.';fresh();return}
+ col=db.collection('parfum');
+ col.onSnapshot(s=>{if(s.metadata.fromCache&&!s.docs.length)return;clearTimeout(slow);ready=true;P=new Map(s.docs.map(x=>[x.id,{...x.data(),...pend[x.id]}]));fresh();back()},()=>{clearTimeout(slow);if(ready)toast('Deftere bağlantı koptu. Sayfayı yeniden aç.');else{trouble='Defter açılamadı. Sayfayı yeniden aç.';fresh()}});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script><script src="yedek.js"></script></body></html>

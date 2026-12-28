@@ -1,0 +1,37 @@
+// Kayıtlar bu cihazın hafızasında (IndexedDB) durur; internete gönderilmez.
+const FOTO={};
+const Kayit=(()=>{
+ const bek=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+ const bitti=t=>new Promise((ok,no)=>{t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(Object.assign(new Error('kayit'),{code:t.error?.name==='QuotaExceededError'?'quota_exceeded':'yazma'}))});
+ const ac=new Promise((ok,no)=>{const q=indexedDB.open('parfum-defteri',1);
+  q.onupgradeneeded=()=>{for(const s of['parfum','foto','bilgi'])q.result.createObjectStore(s)};
+  q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+ const hepsi=async s=>{const o=(await ac).transaction(s).objectStore(s);const[k,v]=await Promise.all([bek(o.getAllKeys()),bek(o.getAll())]);return k.map((x,i)=>[x,v[i]])};
+ const yaz=async(stores,is)=>{const t=(await ac).transaction(stores,'readwrite'),b=bitti(t);is(n=>t.objectStore(n));await b};
+ // Fotoğraflar ArrayBuffer olarak saklanır; eski Safari'lerde Blob kaydı sorun çıkarabiliyor.
+ const goster=(id,f)=>{if(FOTO[id])URL.revokeObjectURL(FOTO[id]);FOTO[id]=URL.createObjectURL(new Blob([f.veri],{type:f.tur}))};
+ let dinle=null;
+ const haber=async()=>{const l=await hepsi('parfum');dinle?.({metadata:{fromCache:false},docs:l.map(([id,d])=>({id,data:()=>d}))})};
+ const hazirla=(async()=>{
+  const d=await ac;
+  if(!await bek(d.transaction('bilgi').objectStore('bilgi').get('kuruldu'))){
+   const r=await fetch('parfumler.json');if(!r.ok)throw new Error('liste');const l=await r.json();
+   await yaz(['parfum','bilgi'],s=>{for(const k in l)s('parfum').put(l[k],k);s('bilgi').put(Date.now(),'kuruldu')});
+  }
+  for(const[k,f]of await hepsi('foto'))goster(k,f);
+  navigator.storage?.persist?.().catch(()=>{});
+ })();
+ hazirla.catch(()=>{});
+ const yeni=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const doc=(id=yeni())=>({id,
+  set:async v=>{await yaz(['parfum'],s=>s('parfum').put(v,id));await haber()},
+  update:async v=>{await yaz(['parfum'],s=>{const o=s('parfum'),q=o.get(id);q.onsuccess=()=>{if(q.result)o.put({...q.result,...v},id);else q.transaction.abort()}});await haber()},
+  delete:async()=>{await yaz(['parfum'],s=>s('parfum').delete(id));await haber()}});
+ const db={collection:()=>({doc,onSnapshot:(f,h)=>{dinle=f;haber().catch(h)}})};
+ const assets={
+  upload:async b=>{const id=yeni(),f={veri:await b.arrayBuffer(),tur:b.type};await yaz(['foto'],s=>s('foto').put(f,id));goster(id,f);return{id}},
+  delete:async id=>{await yaz(['foto'],s=>s('foto').delete(id));if(FOTO[id]){URL.revokeObjectURL(FOTO[id]);delete FOTO[id]}}};
+ window.claude={use:async n=>{if(n!=='db'&&n!=='assets')return null;await hazirla;return n==='db'?db:assets}};
+ return{hepsi,yaz,goster,haber,hazirla,oku:async k=>bek((await ac).transaction('bilgi').objectStore('bilgi').get(k))};
+})();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -58,6 +58,9 @@ header .chip[aria-pressed=true]{background:#fff;border-color:#fff;color:#6a1024}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .sim{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;color:var(--hot);font-weight:600}
 form{display:grid;gap:18px;padding-block:18px 60px;max-width:720px!important}
+.bul{display:grid;gap:8px}.bul ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bul li button{width:100%;min-height:58px;padding:9px 14px;text-align:left;background:var(--bg);border:0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.bul li:last-child button{border-bottom:0}
+.bul b{display:block;line-height:1.3}.bul small{color:var(--soft);font-size:14px}.bul em{font-style:normal;font-weight:600;color:var(--hot);flex:none;font-size:14px}.bul p{margin:0;font-size:14px;color:var(--soft)}
 .ai{background:var(--tint);padding:16px;border-radius:10px}.ai p{margin:8px 0 0;font-size:14px}
 a{color:var(--hot);overflow-wrap:anywhere}
 #ekle-uyari{background:var(--tint);padding-block:14px}#ekle-uyari p{margin:0 auto}#yedek{padding:8px 0 12px}#yedek p{margin:8px 0 0}
@@ -81,14 +84,14 @@ a{color:var(--hot);overflow-wrap:anywhere}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const TYPES={nis:'Niş',designer:'Designer',arap:'Arap klon'},SEX={E:'Erkek',K:'Kadın',U:'Unisex'};
+const TYPES={nis:'Niş',designer:'Designer',arap:'Arap klon'},SEX={'':'Belirtilmedi',E:'Erkek',K:'Kadın',U:'Unisex'};
 const RATES=[['puan','Genel puan'],['kalici','Kalıcılık'],['yayilim','Yayılım'],['fp','Fiyat/performans']];
 const STATE={denedim:'Denedim',sahip:'Bende var',istiyorum:'İstiyorum'},SEASON=['İlkbahar','Yaz','Sonbahar','Kış'],TIME=['Gündüz','Gece','İş','Özel gün'];
 const norm=s=>String(s??'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const arr=x=>Array.isArray(x)?x:[],full=p=>`${p.marka||''} ${p.ad||''}`.trim();
 const HUES=[['#d08a00',/ananas|limon|bergamot|narenciye|kavun|yuzu|mimoza/],['#d2560f',/portakal|mandalina|greyfurt|seftali|kayisi|safran|zencefil/],['#bd1d3f',/gul|visne|kiraz|ahududu|cilek|lici|kirmizi|frenk|ravent|meyve/],['#74509e',/lavanta|menekse|susen|iris|erik|incir|orkide/],['#23779b',/deniz|sucul|tuz|metalik|ambroksan|gri amber/],['#4c7a32',/nane|yaprag|adacay|biberiye|yosun|vetiver|elma|armut|yesil|feslegen|ardic|cam |koknar|fistik|galbanum/],['#a8527a',/yasemin|cicek|cicegi|sumbul|sakayik|muge|frezya|gardenya|ylang|neroli/],['#8b3f1d',/tarcin|kakule|karanfil|biber|baharat|kimyon|kisnis/],['#5b3323',/kahve|kakao|tutun|deri|suet|\bud\b|hus|abanoz|tutsu|rom\b|viski/],['#a86716',/vanilya|tonka|amber|benzoin|karamel|pralin|bal\b|konyak|labdanum|toffee|balsam|badem|hurma/],['#80573a',/sedir|sandal|odun|pacul|guaiac|agac|mese|mur\b|kestane/],['#7d6f78',/misk|kasmir|sut/]];
 const hue=l=>{for(const n of arr(l)){const h=HUES.find(h=>h[1].test(norm(n)+' '));if(h)return h[0]}return '#8a6a70'};
-let P=new Map,col=null,assets=null,sample=null,ready=false,trouble='',tip='',max=200,scroll=0,route='',ctl=null,links=[],pic='';
+let ekleAra='',P=new Map,col=null,assets=null,sample=null,ready=false,trouble='',tip='',max=200,scroll=0,route='',ctl=null,links=[],pic='';
 const pend={},chain={},S={};
 const shot=(id,p)=>p.foto&&FOTO[p.foto]||S[id]||'';
 const LS={get(){try{return JSON.parse(localStorage.getItem('defter')||'{}')}catch{return{}}},set(v){try{localStorage.setItem('defter',JSON.stringify(v))}catch{}}};
@@ -115,7 +118,7 @@ function list(){
  const r=all.filter(([,p])=>(!tip||p.tur===tip)&&(!who||(who==='begen'?p.begen:who==='puan'?p.puan:p.durum===who))&&(!w.length||(h=>w.every(x=>h.includes(x)))(norm([p.marka,p.ad,p.benzer,p.kons,...arr(p.ust),...arr(p.kalp),...arr(p.dip)].join(' ')))));
  const name=(a,b)=>full(a[1]).localeCompare(full(b[1]),'tr');
  r.sort((a,b)=>(s==='marka'?0:s==='yeni'?(b[1].eklenme||0)-(a[1].eklenme||0):(b[1][s]||0)-(a[1][s]||0))||name(a,b));
- $('list').innerHTML=r.slice(0,max).map(([id,p])=>`<li><button data-id="${esc(id)}">${strip(p,id)}<span><small>${esc(p.marka)}</small><b>${esc(p.ad)}</b><span class="n">${esc([...arr(p.ust),...arr(p.kalp),...arr(p.dip)].slice(0,5).join(', ')||'Nota girilmedi')}</span><small>${esc([p.kons,TYPES[p.tur],p.begen?'Beğendim':STATE[p.durum]].filter(Boolean).join(' · '))}</small></span><span class="pt">${p.puan?esc(p.puan)+'<small>/10</small>':''}</span></button></li>`).join('')+(r.length>max?'<li><button id="more" style="display:block;text-align:center">Daha fazla göster</button></li>':'')||`<li class="msg">${all.length?'Bu aramaya uyan parfüm yok. Aramayı değiştir ya da parfümü kendin ekle.':'Defterin boş. İlk parfümünü ekle.'}</li>`;
+ $('list').innerHTML=r.slice(0,max).map(([id,p])=>`<li><button data-id="${esc(id)}">${strip(p,id)}<span><small>${esc(p.marka)}</small><b>${esc(p.ad)}</b><span class="n">${esc([...arr(p.ust),...arr(p.kalp),...arr(p.dip)].slice(0,5).join(', ')||'Nota girilmedi')}</span><small>${esc([p.kons,TYPES[p.tur],p.begen?'Beğendim':STATE[p.durum]].filter(Boolean).join(' · '))}</small></span><span class="pt">${p.puan?esc(p.puan)+'<small>/10</small>':''}</span></button></li>`).join('')+(r.length>max?'<li><button id="more" style="display:block;text-align:center">Daha fazla göster</button></li>':'')||`<li class="msg">${all.length?`Defterinde yok.<br><button class="btn main" id="arat" style="display:inline-block;width:auto;margin-top:14px;padding:10px 20px">“${esc($('q').value)}” ara ve ekle</button>`:'Defterin boş. İlk parfümünü ekle.'}</li>`;
 }
 const press=(k,opts,v)=>`<div class="chips">${opts.map(([x,t])=>`<button class="chip" data-k="${k}" data-v="${esc(x)}" aria-pressed="${Array.isArray(v)?v.includes(x):v===x}">${esc(t)}</button>`).join('')}</div>`;
 const rates=p=>RATES.map(([k,t])=>`<div class="rate"><div><span>${t}</span><span>${p[k]?esc(p[k])+'/10':'Puan yok'}</span></div><div class="dots" role="group" aria-label="${t}">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-r="${k}" data-v="${i}" class="${i<=(p[k]||0)?'on':''}" aria-label="${t} ${i}" aria-pressed="${i===p[k]}">${i}</button>`).join('')}</div></div>`).join('');
@@ -125,7 +128,7 @@ function one(id){
  const link=([i,x])=>`<button class="sim" data-go="${esc(i)}"><span>${esc(full(x))}</span><span>${x.puan?esc(x.puan)+'/10':''}</span></button>`;
  const web=arr(p.kaynak).filter(u=>/^https:\/\//.test(u));
  $('one').innerHTML=`<div class="band"><div class="top"><button class="btn" data-a="back">Listeye dön</button><button class="btn" data-a="edit">Düzenle</button></div>
- <div class="head"><div><div class="soft">${esc(p.marka)}</div><h2>${esc(p.ad)}</h2><div class="soft" style="margin-top:8px">${esc([p.kons,SEX[p.cins],TYPES[p.tur]].filter(Boolean).join(' · '))}</div></div>${shot(id,p)?`<img src="${esc(shot(id,p))}" alt="${esc(p.ad)} fotoğrafı">`:''}</div></div>
+ <div class="head"><div><div class="soft">${esc(p.marka)}</div><h2>${esc(p.ad)}</h2><div class="soft" style="margin-top:8px">${esc([p.kons,p.cins&&SEX[p.cins],TYPES[p.tur]].filter(Boolean).join(' · '))}</div></div>${shot(id,p)?`<img src="${esc(shot(id,p))}" alt="${esc(p.ad)} fotoğrafı">`:''}</div></div>
  ${[['Üst notalar',p.ust],[arr(p.ust).length||arr(p.dip).length?'Kalp notalar':'Notalar',p.kalp],['Dip notalar',p.dip]].filter(x=>arr(x[1]).length).map(([t,l])=>`<div class="band" style="background:${hue(l)}"><div class="note"><strong>${t}</strong><div class="chips">${l.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>`).join('')}
  <div class="band">${p.hazir?'<p class="soft">Hazır liste bilgisi, doğrulanmadı.</p>':''}${web.length?`<p class="soft">Nota kaynağı: ${web.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.split('/')[2])}</a>`).join(', ')}</p>`:''}
  <div class="cols"><section><h3>Performans</h3><div id="rates">${rates(p)}</div><div class="two"><label><span>Kaç saat kaldı?</span><input id="saat" type="number" inputmode="decimal" min="0" max="72" step="0.5" value="${esc(p.saat)}"></label><label><span>Fiyat</span><input id="fiyat" value="${esc(p.fiyat)}" placeholder="50 ml, 3.000 TL"></label></div></section>
@@ -153,19 +156,43 @@ $('one').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 const F=['marka','ad','tur','kons','cins','ust','kalp','dip','benzer'],lines=s=>s.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
 function form(id,v){
- const p=id?P.get(id):{tur:tip||'nis',cins:'U',kons:'EDP'};
+ const p=id?P.get(id):{tur:tip||'nis',cins:'',kons:''};
  if(!p){$('form').innerHTML=`<div class="band"><p class="msg">${ready?'Bu parfüm defterde yok.':esc(trouble||'Yükleniyor')}</p></div>`;return}
  links=arr(p.kaynak);const g=k=>esc(v?v[k]:Array.isArray(p[k])?p[k].join(', '):p[k]),sel=(k,o)=>`<select id="f-${k}">${o.map(([x,t])=>`<option value="${x}"${(v?v[k]:p[k])===x?' selected':''}>${t}`).join('')}</select>`;
  const txt=(k,t,h,r)=>`<label><span>${t}</span><input id="f-${k}" value="${g(k)}" placeholder="${h}"${r?' required':''} autocomplete="off"></label>`,area=(k,t,h)=>`<label><span>${t}</span><textarea id="f-${k}" style="min-height:76px" placeholder="${h}">${g(k)}</textarea></label>`;
- const ks=['EDT','EDP','Parfum','Extrait','EDC'];if(p.kons&&!ks.includes(p.kons))ks.push(p.kons);if(v?.kons&&!ks.includes(v.kons))ks.push(v.kons);
- $('form').innerHTML=`<div class="band"><form id="ff"><h2>${id?'Parfümü düzenle':'Parfüm ekle'}</h2>${txt('marka','Marka','Lattafa',1)}${txt('ad','Parfüm adı','Khamrah',1)}
+ const ks=['','EDT','EDP','Parfum','Extrait','EDC'];if(p.kons&&!ks.includes(p.kons))ks.push(p.kons);if(v?.kons&&!ks.includes(v.kons))ks.push(v.kons);
+ $('form').innerHTML=`<div class="band"><form id="ff"><h2>${id?'Parfümü düzenle':'Parfüm ekle'}</h2>${id?'':`<div class="bul"><label><span>Parfümü ara</span><input id="ara" type="search" placeholder="Örneğin: khamrah" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><div id="oneri" aria-live="polite"><p>Adını yaz, listeden dokun. Notaları kendiliğinden dolar.</p></div></div>`}${txt('marka','Marka','Lattafa',1)}${txt('ad','Parfüm adı','Khamrah',1)}
  <div class="ai" id="ai"${sample?'':' hidden'}><button type="button" class="btn" id="fetch">Notaları webden getir</button><p id="aimsg">Marka ve adı yaz, Claude notaları arayıp aşağıya doldursun. Kaydetmeden önce sen kontrol et.</p></div>
- <label><span>Tür</span>${sel('tur',Object.entries(TYPES))}</label><div class="two"><label><span>Konsantrasyon</span>${sel('kons',ks.map(x=>[esc(x),esc(x)]))}</label><label><span>Kime?</span>${sel('cins',Object.entries(SEX))}</label></div>
+ <label><span>Tür</span>${sel('tur',Object.entries(TYPES))}</label><div class="two"><label><span>Konsantrasyon</span>${sel('kons',ks.map(x=>[esc(x),esc(x)||'Belirtilmedi']))}</label><label><span>Kime?</span>${sel('cins',Object.entries(SEX))}</label></div>
  ${area('ust','Üst notalar','Virgülle ayır: bergamot, ananas')}${area('kalp','Kalp notalar','gül, yasemin')}${area('dip','Dip notalar','vanilya, misk')}${txt('benzer','Benzediği parfüm','Creed Aventus')}
  <div class="chips"><button class="btn main" id="save">Kaydet</button><button type="button" class="btn" id="cancel">Vazgeç</button></div></form></div>`;
 }
+// Katalog: [marka, ad, konsantrasyon, tür, üst, kalp, dip, kaynak]
+let K=null,KB=null;const duz=s=>norm(s).replace(/['’`´.]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const katalog=()=>KB||(KB=fetch('katalog.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{K=l.map((k,i)=>({k,i,a:duz(k[1]),t:duz(k[0]+' '+k[1])}))}).catch(e=>{KB=null;throw e}));
+const yakin=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))};
+const bul=q=>{const s=duz(q),w=s.split(' ').filter(Boolean);if(s.length<2)return[];const bos=s.replace(/ /g,'');
+ let r=K.filter(x=>w.every(y=>x.t.includes(y))||(bos.length>3&&x.t.replace(/ /g,'').includes(bos)));
+ if(!r.length)r=K.filter(x=>{const v=x.t.split(' ');return w.every(y=>x.t.includes(y)||(y.length>3&&v.some(z=>yakin(y,z))))});
+ const p=x=>x.a===s||x.t===s?0:x.a.startsWith(s)?1:(' '+x.t).includes(' '+s)?2:3;
+ return r.map(x=>[p(x),x]).sort((a,b)=>a[0]-b[0]||a[1].i-b[1].i).slice(0,12).map(x=>x[1])};
+const kayitli=k=>[...P].find(([,p])=>duz(full(p))===duz(k[0]+' '+k[1])&&(!k[2]||!p.kons||p.kons===k[2]||k[2]==='Elixir'));
+async function oner(){const q=$('ara')?.value??'',yaz=s=>{if($('oneri'))$('oneri').innerHTML=s};
+ try{await katalog()}catch{return yaz('<p>Parfüm listesi açılamadı. İnternetini kontrol et ya da aşağıyı kendin doldur.</p>')}
+ if(!$('ara')||$('ara').value!==q)return;
+ if(duz(q).length<2)return yaz('<p>Adını yaz, listeden dokun. Notaları kendiliğinden dolar.</p>');
+ const w=duz(q).split(' '),r=bul(q),var_=new Set(r.map(x=>kayitli(x.k)?.[0])),ben=[...P].filter(([i,p])=>!var_.has(i)&&w.every(y=>duz(full(p)).includes(y))).slice(0,6);
+ yaz(r.length||ben.length?`<ul>${ben.map(([i,p])=>`<li><button type="button" data-ben="${esc(i)}"><span><small>${esc(p.marka)}</small><b>${esc(p.ad)}</b><small>${esc([p.kons,TYPES[p.tur]].filter(Boolean).join(' · '))}</small></span><em>Defterinde</em></button></li>`).join('')}${r.map(({k,i})=>`<li><button type="button" data-kat="${i}"><span><small>${esc(k[0])}</small><b>${esc(k[1])}</b><small>${esc([k[2],TYPES[k[3]]].filter(Boolean).join(' · '))}</small></span><em>${kayitli(k)?'Defterinde':'Seç'}</em></button></li>`).join('')}</ul>`:`<p>Bu parfüm listede yok. Yazımı kontrol et ya da <a href="https://www.fragrantica.com/search/?query=${encodeURIComponent(q.trim())}" target="_blank" rel="noopener">Fragrantica'da bak</a>, notaları aşağıya kendin yaz.</p>`)}
+const sec=i=>{const k=K[i].k,v=kayitli(k);if(v)return go('p-'+v[0]);
+ form(null,{marka:k[0],ad:k[1],tur:k[3],kons:k[2],cins:'',ust:k[4].join(', '),kalp:k[5].join(', '),dip:k[6].join(', '),benzer:''});links=['https://www.scento.com/'+k[7]];
+ $('oneri').innerHTML='<p><b>Bilgiler dolduruldu.</b> Kontrol edip Kaydet\'e bas. Bilgi: <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="noopener">CC BY 4.0</a>, Türkçeye çevrildi.</p>';
+ $('oneri').insertAdjacentHTML('beforeend','<button class="btn main" id="hizli" style="width:100%;margin-top:10px">Deftere kaydet</button>');$('ara').value=k[0]+' '+k[1]};
+$('form').addEventListener('input',e=>{if(e.target.id==='ara')oner()});
+$('form').addEventListener('keydown',e=>{if(e.target.id==='ara'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 const vals=()=>Object.fromEntries(F.map(k=>[k,$('f-'+k)?.value??'']));
 $('form').addEventListener('click',async e=>{
+ const kb=e.target.closest('[data-kat]');if(kb)return sec(+kb.dataset.kat);
+ const bn=e.target.closest('[data-ben]');if(bn)return go('p-'+bn.dataset.ben);
  if(e.target.id==='cancel')return go(route.startsWith('d-')?'p-'+route.slice(2):'');
  if(e.target.id!=='fetch')return;
  if(ctl){ctl.abort();return}
@@ -194,14 +221,14 @@ function show(){
  route=decodeURIComponent(location.hash.slice(1));if(!/^(ekle$|[pd]-)/.test(route))route='';
  $('home').hidden=route!=='';$('one').hidden=!route.startsWith('p-');$('form').hidden=!(route==='ekle'||route.startsWith('d-'));
  $('one').innerHTML='';$('form').innerHTML='';
- if(!route){list();scrollTo(0,scroll)}else{if(route.startsWith('p-'))one(route.slice(2));else form(route==='ekle'?null:route.slice(2));scrollTo(0,0)}
+ if(!route){list();scrollTo(0,scroll)}else{if(route.startsWith('p-'))one(route.slice(2));else form(route==='ekle'?null:route.slice(2));scrollTo(0,0);if(route==='ekle'&&$('ara')){$('ara').value=ekleAra;oner();$('ara').focus({preventScroll:true})}}
 }
 const keep=()=>LS.set({tip,who:$('who').value,sort:$('sort').value});
 const redo=()=>{max=200;keep();list()};
 $('q').oninput=redo;$('who').onchange=redo;$('sort').onchange=redo;
 $('types').onclick=e=>{const b=e.target.closest('button');if(b){tip=b.dataset.t;redo();$('types').querySelector(`[data-t="${tip}"]`).focus()}};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='more'){max+=200;list()}else go('p-'+b.dataset.id)};
-$('add').onclick=()=>go('ekle');
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='arat')ekleAra=$('q').value,go('ekle');else if(b.id==='more'){max+=200;list()}else go('p-'+b.dataset.id)};
+$('add').onclick=()=>{ekleAra='';go('ekle')};
 addEventListener('hashchange',show);addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 
 function fresh(){

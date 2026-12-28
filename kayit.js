@@ -23,6 +23,14 @@ const Kayit=(()=>{
     else s('parfum').put({...p,eklenme:Date.now()+i},id)});
    s('bilgi').put(Date.now(),'emre-1')});
  };
+ // Malikhan parfümlerinin türü ve nota kaynağı markanın kendi sayfasına çevrilir (bir kez).
+ const malikhan=async()=>{
+  const b=(await ac).transaction('bilgi').objectStore('bilgi'),[e1,e2]=await Promise.all([bek(b.get('emre-1')),bek(b.get('emre-2'))]);
+  if(!e1||e2)return;
+  const r=await fetch('emre.json');if(!r.ok)return;const l=new Map(await r.json()),var_=await hepsi('parfum');
+  await yaz(['parfum','bilgi'],s=>{for(const[k,v]of var_)if(/^malikhan-(blue|gany)/.test(k)&&l.has(k))s('parfum').put({...v,kons:v.kons||l.get(k).kons,...(v.kaynak?.[0]?.includes('fragrantica')?{kaynak:l.get(k).kaynak}:{})},k);
+   s('bilgi').put(Date.now(),'emre-2')});
+ };
  const hazirla=(async()=>{
   const d=await ac;
   if(!await bek(d.transaction('bilgi').objectStore('bilgi').get('kuruldu'))){
@@ -30,6 +38,7 @@ const Kayit=(()=>{
    await yaz(['parfum','bilgi'],s=>{for(const k in l)s('parfum').put(l[k],k);s('bilgi').put(Date.now(),'kuruldu')});
   }
   await emre().catch(()=>{});
+  await malikhan().catch(()=>{});
   for(const[k,f]of await hepsi('foto'))goster(k,f);
   navigator.storage?.persist?.().catch(()=>{});
  })();
